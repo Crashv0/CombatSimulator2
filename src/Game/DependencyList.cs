@@ -200,6 +200,8 @@ internal static partial class Dependencies
         .. T(Targets, "Entities.Combat.Enemy", "property:Requirements", "property:DisplayName"),
         .. T(Targets, "Conditions.ConditionGroup", "property:Conditions"),
         .. T(Targets, "Conditions.Condition", "property:IsMet", "GetDescription"),
+        .. T(Targets, "Components.Experience.LevelCondition", "property:Level"),
+        .. T(Targets, "Conditions.ComponentCondition`2", "property:Component"),
         .. T(Adjust, "Components.Characters.PlayerComponent", "property:Health", "property:Equipment"),
         .. T(Adjust, "Components.Characters.ICharacterHealth", "Set", "property:Max"),
         .. T(Adjust, "Components.SlayerTasks.SlayerTasksComponent", "property:ActiveMasters"),

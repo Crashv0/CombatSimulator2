@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.1.0-preview.6 (2026-11-29)
+
+### Added
+
+- CS2 keeps working after a game update it hasn't been checked with, unless the update changed something it needs.
+
+### Fixed
+
+- Opening CS2 no longer hangs on "Checking gear" and closes the game with some other mods installed. (#3)
+- With Melvor Mod Loader installed, its log no longer loses the game's session each time CS2's simulator starts.
+- Ranking by XP of the main skill now counts every skill a stance trains, so Slash and Focused are no longer outranked by Crush and Empowered.
+
 ## 0.1.0-preview.5 (2026-11-26)
 
 ### Fixed

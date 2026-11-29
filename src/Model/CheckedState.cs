@@ -35,13 +35,15 @@ internal readonly record struct CheckedState(CheckedKind Kind, string Build, str
     /// <summary>Results made now may be wrong, and the player is told so.</summary>
     public bool Shows => Kind != CheckedKind.Listed;
 
-    /// <summary>The first line of <c>cs2 status</c>.</summary>
-    public string StatusLine =>
-        $"game build {Build} {Version ?? "?"}: "
-        + Kind switch
+    /// <summary>The state in a word or two, as status lines and bug reports give it.</summary>
+    public string Word =>
+        Kind switch
         {
             CheckedKind.Listed => "checked",
             CheckedKind.Unlisted => "not checked",
             _ => "unknown",
         };
+
+    /// <summary>The first line of <c>cs2 status</c>.</summary>
+    public string StatusLine => $"game build {Build} {Version ?? "?"}: {Word}";
 }

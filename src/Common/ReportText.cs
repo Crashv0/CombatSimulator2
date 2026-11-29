@@ -19,12 +19,13 @@ internal static class ReportText
         ArgumentNullException.ThrowIfNull(summary);
         var run = summary.LastRunId is { } id ? $"{id} ({summary.LastRunState})" : "none";
         return $"""
-            CS2 version: {summary.Cs2Version}
-            Game build: {summary.GameBuild}
-            Last run: {run}
-            Last error: {summary.LastError ?? "none"}
-            Report: {summary.ReportFile}
-            """;
+                CS2 version: {summary.Cs2Version}
+                Game build: {summary.GameBuild}
+                Last run: {run}
+                Last error: {summary.LastError ?? "none"}
+                """
+            + (summary.OtherMods is { } others ? $"\nOther mods: {others}" : "")
+            + $"\nReport: {summary.ReportFile}";
     }
 
     /// <summary>A title, then the summary in a code block, then what to do: under 2,000 characters.</summary>

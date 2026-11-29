@@ -13,6 +13,13 @@ interface IMod
     /// callbacks, commands, menu entries, owned nodes and Harmony patches. Undo anything else here, such as theme edits.
     /// </summary>
     void Unload(ModContext context) { }
+
+    /// <summary>
+    /// On a game build the manifest doesn't list, before anything is patched or loaded: what the mod relies on that
+    /// this game lacks, one line each, beyond the patch targets Core checks itself. Any line keeps the mod off.
+    /// <paramref name="dataRoot"/> is the mod's data folder.
+    /// </summary>
+    IReadOnlyList<string> CheckGame(string dataRoot) => [];
 }
 
 sealed partial class ModContext
@@ -70,8 +77,8 @@ sealed partial class ModContext
 
     /// <summary>
     /// Whether the running game's Steam build is one the manifest lists as checked (<c>gameBuilds</c>). False for a
-    /// build that can't be identified and for a manifest with no list. A pre-release version only ever loads on a
-    /// listed build; a full version loads anywhere and can warn from this.
+    /// build that can't be identified and for a manifest with no list. A pre-release version loads on another build
+    /// only once it has checked itself against the game; either kind of version can warn from this.
     /// </summary>
     public bool GameBuildListed { get; }
     public ModLog Log { get; }

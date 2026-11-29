@@ -275,7 +275,7 @@ internal static class Art
         return (colon < 0 ? key : key[..colon]) switch
         {
             "xp" when rest == "main" => Skill(game, LiveGame.CombatId),
-            "xp" => Skill(game, rest),
+            "xp" => Skill(game, MainSkills.In(rest)[0]),
             "item" => Item(game, rest),
             "currency" or "value" or "worth" or "bury" => Currency(game, rest),
             "used" when rest.IndexOf(':', StringComparison.Ordinal) is var c and > 0 => Item(game, rest[(c + 1)..]),

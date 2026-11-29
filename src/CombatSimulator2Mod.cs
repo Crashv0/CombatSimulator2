@@ -16,6 +16,20 @@ internal sealed partial class CombatSimulator2Mod : IMod, IWorkerMod
     /// <summary>Serves the live game's runs in the simulator host until the game stops or goes.</summary>
     public void RunWorker(WorkerContext context) => HostServer.Run(context);
 
+    /// <summary>
+    /// On a game build CS2 isn't checked with: every game name it uses must still be there, and every kind of part it
+    /// has rules for must still be all the game has. Data ids wait for a character and stay optional.
+    /// </summary>
+    public IReadOnlyList<string> CheckGame(string dataRoot)
+    {
+        Dependencies.UseLevers(dataRoot);
+        return
+        [
+            .. Dependencies.Resolve(null).Missing.Select(d => $"missing {d} → {d.Feature}"),
+            .. Dependencies.UnknownKinds().Select(kind => $"unknown {kind}"),
+        ];
+    }
+
     public void Load(ModContext context)
     {
         Log.Use(context.Log);

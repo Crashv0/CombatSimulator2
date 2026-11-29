@@ -23,9 +23,9 @@ internal static partial class ModEntry
     private static string _id = "core";
 
     /// <summary>
-    /// Loads the mod; false when it didn't load (another mod's worker, a pre-release on a game build it doesn't list,
-    /// or a failure its log names). Ends the process
-    /// when it was started with a worker flag that can't be read.
+    /// Loads the mod; false when it didn't load (another mod's worker, a pre-release on a game build it doesn't list
+    /// that fails its self-check, or a failure its log names). A mod that fails its self-check but can say so in the
+    /// pause menu loads only that entry. Ends the process when it was started with a worker flag that can't be read.
     /// </summary>
     internal static bool Load(IReadOnlyDictionary<string, object?> values)
     {
@@ -62,6 +62,13 @@ internal static partial class ModEntry
         }
         if (gate.Kind == BuildGate.Skipped)
             Log.Write(_id, $"{gate.Reason}; loading anyway (Debug build)");
+        var assembly = typeof(ModEntry).Assembly;
+        var check =
+            gate.Kind == BuildGate.Unchecked
+                ? CheckSelf(manifest, assembly, dataRoot, gate.Reason!)
+                : new SelfCheckResult(null, CanShow: true);
+        if (check.StandDown != null && (worker.Kind == WorkerKind.Own || !check.CanShow))
+            return false;
         if (worker.Kind == WorkerKind.Own)
         {
             var started = false;
@@ -71,7 +78,6 @@ internal static partial class ModEntry
             return started;
         }
 
-        var assembly = typeof(ModEntry).Assembly;
         var types = assembly
             .GetTypes()
             .Where(t => typeof(IMod).IsAssignableFrom(t) && t is { IsAbstract: false })
@@ -100,11 +106,13 @@ internal static partial class ModEntry
         var ok = ModLoading.LoadGuarded(
             hooks,
             commands,
-            () =>
-            {
-                mod = (IMod)Activator.CreateInstance(types[0])!;
-                mod.Load(context);
-            },
+            check.StandDown is { } standDown
+                ? () => ShowStoodDown(context, standDown)
+                : () =>
+                {
+                    mod = (IMod)Activator.CreateInstance(types[0])!;
+                    mod.Load(context);
+                },
             context.Unpatch,
             message => Log.Write(_id, message)
         );
@@ -114,7 +122,9 @@ internal static partial class ModEntry
             return false;
         }
         (_context, _mod, _commands) = (context, mod, commands);
-        ModTable.Process.AddMod(manifest.Id, context.TableRecord());
+        // A mod that stays off isn't one other mods and tools can reach.
+        if (check.StandDown == null)
+            ModTable.Process.AddMod(manifest.Id, context.TableRecord());
         if (GameTree.Current is { } tree)
             OnTreeReady(tree);
         // False when the game was already up and its version sent the mod straight out again.

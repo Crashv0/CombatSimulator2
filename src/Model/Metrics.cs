@@ -55,9 +55,11 @@ public static partial class Metrics
     public const string Drops = "drops";
 
     /// <summary>
-    /// XP in the run's main skill: the stance's skill, else the non-Hitpoints skill with the most XP.
+    /// XP in the run's main skill: the stance's skills, else the non-Hitpoints skill with the most XP.
     /// </summary>
     public const string MainXp = "xp:main";
+
+    private static bool IsXpKey(string key) => key.StartsWith("xp:", StringComparison.Ordinal);
 
     private const string Hitpoints = "MelvorBase:Hitpoints";
 
@@ -321,7 +323,7 @@ public static partial class Metrics
         var id = key[(colon + 1)..];
         return key[..colon] switch
         {
-            "xp" => Series(batches, b => b.Xp.GetValueOrDefault(id)),
+            "xp" => XpSeries(batches, MainSkills.In(id)),
             "item" => ItemSeries(result, id),
             "currency" => Series(batches, b => b.Currency.GetValueOrDefault(id)),
             "used" => Series(batches, b => b.Used.GetValueOrDefault(id)),
@@ -358,6 +360,11 @@ public static partial class Metrics
                 sum += quantity * (double)price.Quantity;
         return sum;
     }
+
+    private static double[] XpSeries(List<Tally> batches, string[] skills) =>
+        skills.Length == 1
+            ? Series(batches, b => b.Xp.GetValueOrDefault(skills[0]))
+            : Series(batches, b => skills.Sum(s => b.Xp.GetValueOrDefault(s)));
 
     private static double[] Series(List<Tally> batches, Func<Tally, double> pick)
     {
@@ -414,6 +421,8 @@ public static partial class Metrics
     private static Note Name(string key, Func<string, string> names)
     {
         var rest = key[(key.IndexOf(':', StringComparison.Ordinal) + 1)..];
+        if (IsXpKey(key))
+            return Note.Text(string.Join(" + ", MainSkills.In(rest).Select(names)));
         if (!key.StartsWith("used:", StringComparison.Ordinal))
             return Note.Text(names(rest));
         var colon = rest.IndexOf(':', StringComparison.Ordinal);

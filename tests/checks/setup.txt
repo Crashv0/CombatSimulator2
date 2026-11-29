@@ -18,6 +18,7 @@ cs2 side a clear
 cs2 side a base=current
 cs2 unignore all
 cs2 filter can-fight kinds=monsters,dungeons,slayer,masters areas=all search=
+cs2 pool own
 cs2 skin base
 cs2 open simulate
 wait 2000

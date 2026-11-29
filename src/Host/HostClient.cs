@@ -151,6 +151,7 @@ internal sealed partial class HostClient : IDisposable, IHostStatus
             {
                 if (restart)
                     _health.Starting(restart: true);
+                using var otherLoaderLog = OtherLoaderLog.Read();
                 var process = Launch();
                 var reader = new FrameReader(process.Channel);
                 var hello = ReadHello(process, reader);

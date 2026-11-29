@@ -38,6 +38,17 @@ internal static class Cs2UiCommands
         subs.Add(new("scale", "cs2 scale [70-150]", [], [], SetScale, NeedsGame: false));
         subs.Add(
             new(
+                "pool",
+                "cs2 pool [own|every]",
+                [],
+                [],
+                SetPool,
+                NeedsGame: false,
+                Purpose: "What the Gear tab's Find best setup chooses from, saved as the panel's choice is"
+            )
+        );
+        subs.Add(
+            new(
                 "ui",
                 "cs2 ui",
                 [],
@@ -162,6 +173,30 @@ internal static class Cs2UiCommands
         else
             SpoilerGuard.Refresh(LiveGame.Find());
         call.Ok($"ok spoilers {(PanelState.Prefs.SpoilerGuard ? "on" : "off")} hidden {Spoilers.Current.Count}");
+    }
+
+    private static void SetPool(CommandCall call, CommandArgs args)
+    {
+        var prefs = PanelState.Prefs;
+        if (args.Word(0) is { } word)
+        {
+            var pool = word.ToLowerInvariant() switch
+            {
+                "own" => Model.Search.ItemPool.Owned,
+                "every" => Model.Search.ItemPool.Every,
+                _ => throw new CommandException($"unknown pool '{word}': own or every"),
+            };
+            if (pool != prefs.SearchPool)
+            {
+                prefs.SearchPool = pool;
+                PanelState.Update();
+            }
+        }
+        call.Ok(
+            $"ok pool {(prefs.SearchPool == Model.Search.ItemPool.Every ? "every" : "own")}"
+                + $" wearable={(prefs.SearchPoolWearable ? "on" : "off")} reached={(prefs.SearchPoolReached ? "on" : "off")}"
+                + $" left-out={prefs.SearchLeftOut.Count}"
+        );
     }
 
     private static void SetScale(CommandCall call, CommandArgs args)

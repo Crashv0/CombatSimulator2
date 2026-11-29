@@ -221,8 +221,8 @@ public static class Differences
 
     /// <summary>
     /// Every target of <paramref name="a"/> compared with the same target in <paramref name="b"/>, in A's target
-    /// order. <c>xp:main</c> is resolved on each side; when the skills differ the difference is still shown, with
-    /// no verdict.
+    /// order. <c>xp:main</c> is resolved on each side, B in A's skills where they overlap (<see cref="MainSkills.Shared"/>);
+    /// when the skills differ the difference is still shown, with no verdict.
     /// </summary>
     public static IReadOnlyList<Difference> Of(
         Run a,
@@ -236,8 +236,7 @@ public static class Differences
         ArgumentNullException.ThrowIfNull(a);
         ArgumentNullException.ThrowIfNull(b);
         ArgumentNullException.ThrowIfNull(metric);
-        var keyA = Metrics.Resolve(a, metric);
-        var keyB = Metrics.Resolve(b, metric);
+        var (keyA, keyB) = MainSkills.Shared(Metrics.Resolve(a, metric), Metrics.Resolve(b, metric));
         var skillsDiffer = !string.Equals(keyA, keyB, StringComparison.Ordinal);
         var lower = Ranking.LowerIsBetter(keyA);
         var list = new List<Difference>(a.Targets.Count);
@@ -273,8 +272,7 @@ public static class Differences
         var list = new List<Difference>();
         foreach (var metric in metrics)
         {
-            var keyA = Metrics.Resolve(a, metric);
-            var keyB = Metrics.Resolve(b, metric);
+            var (keyA, keyB) = MainSkills.Shared(Metrics.Resolve(a, metric), Metrics.Resolve(b, metric));
             list.Add(
                 Of(
                     target,

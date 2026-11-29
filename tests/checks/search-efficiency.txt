@@ -55,14 +55,14 @@ wait 9000
 wait 9000
 cs2 wait timeout=9
 cs2 droptimizer show
-expect reply "stage 1: 25 trials, 285 fought, 130 dropped, 155 left"
-expect reply "stage 3: 400 trials, 135 fought, 0 dropped, 135 left"
-expect reply "no gain: 260   over the death limit: 0"
+expect reply "stage 1: 25 trials, 285 fought, 113 dropped, 172 left"
+expect reply "stage 3: 400 trials, 149 fought, 0 dropped, 149 left"
+expect reply "no gain: 254   over the death limit: 0"
 cs2 droptimizer GolbinForest/Golbin seed=1 trials=400 wait=0
 wait 9000
 wait 9000
 wait 9000
 cs2 wait timeout=9
 cs2 droptimizer show
-expect reply "stage 1: 25 trials, 285 fought, 130 dropped, 155 left"
-expect reply "no gain: 260   over the death limit: 0"
+expect reply "stage 1: 25 trials, 285 fought, 113 dropped, 172 left"
+expect reply "no gain: 254   over the death limit: 0"

@@ -6,22 +6,22 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: src/CombatSimulator2Mod.cs:89
-#: src/CombatSimulator2Mod.cs:90
+#: src/CombatSimulator2Mod.cs:103
+#: src/CombatSimulator2Mod.cs:104
 #: src/Panel/Cs2Modal.cs:205
 #: src/Panel/Help/About.cs:115
 msgid "Combat Simulator 2"
 msgstr ""
 
-#: src/CombatSimulator2Mod.cs:90
+#: src/CombatSimulator2Mod.cs:104
 msgid "Sim"
 msgstr ""
 
-#: src/CombatSimulator2Mod.cs:267
+#: src/CombatSimulator2Mod.cs:281
 msgid "cancelled: the character was closed"
 msgstr ""
 
-#: src/CombatSimulator2Mod.cs:282
+#: src/CombatSimulator2Mod.cs:296
 msgid "cancelled: the mod was reloaded"
 msgstr ""
 
@@ -774,29 +774,29 @@ msgstr ""
 msgid "already in another slot"
 msgstr ""
 
-#: src/Host/HostClient.cs:178
+#: src/Host/HostClient.cs:179
 msgid "the simulator can't start: CS2 is not loaded"
 msgstr ""
 
-#: src/Host/HostClient.cs:208
+#: src/Host/HostClient.cs:209
 msgid "the simulator did not start within 30 s"
 msgstr ""
 
-#: src/Host/HostClient.cs:223
+#: src/Host/HostClient.cs:224
 msgid "the simulator closed while starting: an antivirus may be blocking a second Melvor2.exe; allow it, or simulate in the game's process"
 msgstr ""
 
-#: src/Host/HostClient.cs:226
+#: src/Host/HostClient.cs:227
 #, csharp-format
 msgid "the simulator broke off while starting ({0}); try again, or simulate in the game's process"
 msgstr ""
 
-#: src/Host/HostClient.cs:266
+#: src/Host/HostClient.cs:267
 #, csharp-format
 msgid "the simulator sent something unreadable ({0})"
 msgstr ""
 
-#: src/Host/HostClient.cs:298
+#: src/Host/HostClient.cs:299
 #: src/Host/HostHealth.cs:177
 #: src/Host/HostHealth.cs:204
 #: src/Host/RemotePool.cs:157
@@ -1143,35 +1143,35 @@ msgstr ""
 msgid "B died every fight"
 msgstr ""
 
-#: src/Model/Metrics.cs:114
-#: src/Model/Metrics.cs:184
+#: src/Model/Metrics.cs:116
+#: src/Model/Metrics.cs:186
 msgid "Kills"
 msgstr ""
 
-#: src/Model/Metrics.cs:115
+#: src/Model/Metrics.cs:117
 msgid "Completions"
 msgstr ""
 
-#: src/Model/Metrics.cs:116
+#: src/Model/Metrics.cs:118
 msgid "Kills or completions"
 msgstr ""
 
-#: src/Model/Metrics.cs:118
-#: src/Model/Metrics.cs:187
+#: src/Model/Metrics.cs:120
+#: src/Model/Metrics.cs:189
 msgid "Kill time (s)"
 msgstr ""
 
-#: src/Model/Metrics.cs:119
+#: src/Model/Metrics.cs:121
 msgid "Clear time (s)"
 msgstr ""
 
-#: src/Model/Metrics.cs:120
+#: src/Model/Metrics.cs:122
 msgid "Kill or clear time (s)"
 msgstr ""
 
 #. Label of the death limit's three buttons in the gear search's form.
-#: src/Model/Metrics.cs:124
-#: src/Model/Metrics.cs:185
+#: src/Model/Metrics.cs:126
+#: src/Model/Metrics.cs:187
 #: src/Panel/Results/FightsSection.cs:47
 #: src/Panel/Search/AnswerView.cs:384
 #: src/Panel/Search/StartForm.cs:74
@@ -1179,16 +1179,16 @@ msgstr ""
 msgid "Deaths"
 msgstr ""
 
-#: src/Model/Metrics.cs:125
-#: src/Model/Metrics.cs:186
+#: src/Model/Metrics.cs:127
+#: src/Model/Metrics.cs:188
 msgid "Death rate"
 msgstr ""
 
-#: src/Model/Metrics.cs:188
+#: src/Model/Metrics.cs:190
 msgid "Highest hit taken"
 msgstr ""
 
-#: src/Model/Metrics.cs:189
+#: src/Model/Metrics.cs:191
 #: src/Panel/Results/FightsSection.cs:49
 #: src/Panel/Results/RiskBlock.cs:91
 #: src/Panel/Results/RiskBlock.cs:109
@@ -1196,16 +1196,16 @@ msgstr ""
 msgid "Lowest HP"
 msgstr ""
 
-#: src/Model/Metrics.cs:190
+#: src/Model/Metrics.cs:192
 msgid "Highest reflect taken"
 msgstr ""
 
-#: src/Model/Metrics.cs:191
+#: src/Model/Metrics.cs:193
 msgid "Drops"
 msgstr ""
 
 #. Label in the fights section: hits over attacks as they happened. "It made no attack" replaces the value when there was no attack.
-#: src/Model/Metrics.cs:192
+#: src/Model/Metrics.cs:194
 #: src/Panel/Results/FightBlock.cs:41
 #: src/Panel/Results/FightBlock.cs:51
 #: src/Panel/Results/FightBlock.cs:143
@@ -1215,7 +1215,7 @@ msgid "Chance to hit"
 msgstr ""
 
 #. Label in the fights section: health removed per landed hit. "No hit landed" replaces the value when none landed.
-#: src/Model/Metrics.cs:193
+#: src/Model/Metrics.cs:195
 #: src/Panel/Results/FightBlock.cs:43
 #: src/Panel/Results/FightBlock.cs:57
 #: src/Panel/Results/FightBlock.cs:144
@@ -1225,23 +1225,23 @@ msgid "Damage per hit"
 msgstr ""
 
 #. Label in the fights section: health removed per second of fighting, from every cause.
-#: src/Model/Metrics.cs:194
+#: src/Model/Metrics.cs:196
 #: src/Panel/Results/FightBlock.cs:45
 #: src/Panel/Results/FightBlock.cs:145
 #: src/Panel/Results/FightBlock.cs:194
 msgid "Damage per second"
 msgstr ""
 
-#: src/Model/Metrics.cs:195
+#: src/Model/Metrics.cs:197
 msgid "Enemy's chance to hit"
 msgstr ""
 
-#: src/Model/Metrics.cs:196
+#: src/Model/Metrics.cs:198
 msgid "Enemy's damage per hit"
 msgstr ""
 
 #. Label in the fights section: the player's health lost per second of fighting.
-#: src/Model/Metrics.cs:197
+#: src/Model/Metrics.cs:199
 #: src/Panel/Results/FightBlock.cs:62
 #: src/Panel/Results/FightBlock.cs:149
 #: src/Panel/Results/FightBlock.cs:194
@@ -1249,63 +1249,63 @@ msgid "Damage taken per second"
 msgstr ""
 
 #. Label in the fights section: the share of damage beyond the enemy's remaining health.
-#: src/Model/Metrics.cs:198
+#: src/Model/Metrics.cs:200
 #: src/Panel/Results/FightBlock.cs:91
 #: src/Panel/Results/FightBlock.cs:199
 msgid "Overkill"
 msgstr ""
 
 #. Label and value: attacks made per kill (per clear), and how many of them missed; {0} and {1} are numbers.
-#: src/Model/Metrics.cs:199
+#: src/Model/Metrics.cs:201
 #: src/Panel/Results/FightBlock.cs:82
 #: src/Panel/Results/FightBlock.cs:202
 msgid "Attacks per kill"
 msgstr ""
 
-#: src/Model/Metrics.cs:200
+#: src/Model/Metrics.cs:202
 msgid "Missed per kill"
 msgstr ""
 
 #. A stat: the share of trials that passed the time limit.
-#: src/Model/Metrics.cs:202
+#: src/Model/Metrics.cs:204
 msgid "Ran over"
 msgstr ""
 
-#: src/Model/Metrics.cs:400
+#: src/Model/Metrics.cs:407
 msgid "XP"
 msgstr ""
 
-#: src/Model/Metrics.cs:401
+#: src/Model/Metrics.cs:408
 msgid "Item"
 msgstr ""
 
-#: src/Model/Metrics.cs:402
+#: src/Model/Metrics.cs:409
 msgid "Dropped"
 msgstr ""
 
-#: src/Model/Metrics.cs:403
+#: src/Model/Metrics.cs:410
 msgid "Value"
 msgstr ""
 
 #. A metric: dropped items at their sell price plus the currency dropped itself.
-#: src/Model/Metrics.cs:405
+#: src/Model/Metrics.cs:412
 msgid "Total value"
 msgstr ""
 
 #. A metric: what the bones dropped would give if buried, such as prayer points.
-#: src/Model/Metrics.cs:407
+#: src/Model/Metrics.cs:414
 msgid "If buried"
 msgstr ""
 
-#: src/Model/Metrics.cs:408
+#: src/Model/Metrics.cs:415
 msgid "Used"
 msgstr ""
 
-#: src/Model/Metrics.cs:409
+#: src/Model/Metrics.cs:416
 msgid "Rare event"
 msgstr ""
 
-#: src/Model/Metrics.cs:423
+#: src/Model/Metrics.cs:432
 #: src/Panel/Search/KindSwitches.cs:24
 #: src/Panel/Search/SetupRows.cs:458
 #: src/Panel/SetupTab/GearPage.Loadout.cs:277
@@ -1316,33 +1316,33 @@ msgstr ""
 msgid "Food"
 msgstr ""
 
-#: src/Model/Metrics.cs:424
+#: src/Model/Metrics.cs:433
 msgid "Consumables"
 msgstr ""
 
-#: src/Model/Metrics.cs:425
+#: src/Model/Metrics.cs:434
 #: src/Panel/Search/KindSwitches.cs:26
 msgid "Potions"
 msgstr ""
 
-#: src/Model/Metrics.cs:426
+#: src/Model/Metrics.cs:435
 msgid "Runes"
 msgstr ""
 
-#: src/Model/Metrics.cs:427
+#: src/Model/Metrics.cs:436
 msgid "Ammo"
 msgstr ""
 
-#: src/Model/Metrics.cs:433
+#: src/Model/Metrics.cs:442
 msgid "Prayer points"
 msgstr ""
 
-#: src/Model/Metrics.cs:437
+#: src/Model/Metrics.cs:446
 #, csharp-format
 msgid "{0} (ammo)"
 msgstr ""
 
-#: src/Model/Metrics.cs:438
+#: src/Model/Metrics.cs:447
 #, csharp-format
 msgid "{0} (charges)"
 msgstr ""

@@ -112,6 +112,15 @@ internal static class Cs2DevCommand
                     Purpose: "Reuse copies between targets, or not"
                 ),
                 new(
+                    "check-stall",
+                    "cs2dev check-stall <seconds>",
+                    [],
+                    [],
+                    CheckStall,
+                    NeedsGame: false,
+                    Purpose: "Hold the next gear check that long while it reads gear, as a check stuck there would be"
+                ),
+                new(
                     "reset",
                     "cs2dev reset <target…|all> [setup=<loadout>] [ignore-req] [trials=1000] | cs2dev reset result",
                     ["trials", "setup"],
@@ -356,6 +365,14 @@ internal static class Cs2DevCommand
             }
         );
         call.Ok($"copy reuse {(RunService.ReuseCopies ? "on" : "off")} for the next runs");
+    }
+
+    private static void CheckStall(CommandCall call, CommandArgs args)
+    {
+        if (!int.TryParse(args.Word(0), out var seconds) || seconds is < 1 or > 600)
+            throw new CommandException("usage: cs2dev check-stall <seconds, 1 to 600>");
+        ChangeCheck.StallNext(seconds);
+        call.Ok($"the next gear check waits {seconds} s while it reads gear");
     }
 
     // What 100% means, tried live: it is picked by eye.

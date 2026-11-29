@@ -47,7 +47,7 @@ internal static partial class ModHost
                 + (worker is { } named ? $", worker {named.Mod}:{named.Role}" : "")
         );
 
-        // Everything is decided before the game is touched: a pre-release mod on a build it doesn't list is never
+        // Everything is decided before the game is touched: a pre-release mod whose manifest lists no build is never
         // loaded, and with no mod left the host patches and adds nothing.
         var problems = new List<string>();
         var installed = ModDiscovery.Discover(modsDir, problems);

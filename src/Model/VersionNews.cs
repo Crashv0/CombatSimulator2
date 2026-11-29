@@ -41,6 +41,12 @@ public static class VersionNews
             Fix("Magic setups attack when your bank has none of the spell's runes"),
         ],
         ["0.1.0-preview.5"] = [Fix("Runs on the game's 0.11.7 update")],
+        ["0.1.0-preview.6"] =
+        [
+            New("Keeps working after a game update, unless the update changed something CS2 needs"),
+            Fix("Slash and Focused are no longer outranked by Crush and Empowered when ranking by XP"),
+            Fix("No more hang on \"Checking gear\" with some other mods installed"),
+        ],
     };
 
     /// <summary>Every version with an entry.</summary>

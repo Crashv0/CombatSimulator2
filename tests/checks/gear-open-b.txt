@@ -31,3 +31,5 @@ expect reply "side a base=current changes=0"
 expect reply "side b base=current changes=1 req=check equip=Weapon:MeteoriteJavelin"
 click Cs2DetailTabRates
 wait 300
+cs2 pool
+expect reply "ok pool every"

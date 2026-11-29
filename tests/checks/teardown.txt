@@ -1,4 +1,4 @@
-# And leaves nothing running, no Find best results, one side, the character as it is, with no changes, no target ignored, no pins, the default filter and the window closed, whatever it did.
+# And leaves nothing running, no Find best results, one side, the character as it is, with no changes, no target ignored, no pins, the default filter, Find best over owned items, the game's default sidebar (the legacy one) and the window closed, whatever it did.
 cs2 cancel all
 cs2 loadouts best clear
 cs2 side b off
@@ -8,4 +8,6 @@ cs2 side a base=current
 cs2 unignore all
 cs2 filter can-fight kinds=monsters,dungeons,slayer,masters areas=all search=
 cs2 pin clear
+cs2 pool own
+setting Interface.LegacySidebar on
 cs2 close

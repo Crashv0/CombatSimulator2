@@ -43,8 +43,9 @@ internal static class ModDiscovery
         return mods;
     }
 
-    // The mods that may load on this game build. A pre-release on a build it doesn't list is dropped with one line
-    // saying why; a dev host keeps it and says the rule was skipped.
+    // The mods that may load on this game build. A pre-release on a build it doesn't list is kept, to check itself
+    // against the game before it runs; one whose manifest lists no build is dropped with one line saying why, and a
+    // dev host keeps it and says the rule was skipped.
     public static List<DiscoveredMod> Gate(List<DiscoveredMod> mods, string build, bool dev, List<string> problems)
     {
         var kept = new List<DiscoveredMod>();
@@ -58,6 +59,8 @@ internal static class ModDiscovery
             }
             if (decision.Kind == BuildGate.Skipped)
                 problems.Add($"{decision.Reason}; loading it anyway (Debug host)");
+            if (decision.Kind == BuildGate.Unchecked)
+                problems.Add($"{decision.Reason}; it checks itself before it runs");
             kept.Add(mod);
         }
         return kept;

@@ -119,8 +119,11 @@ internal static class SerializeLoad
 /// </summary>
 internal static class SharedCaches
 {
-    // Levels far above any reachable one; the XP for each level is cached the first time it is asked for.
-    private const int Levels = 400;
+    /// <summary>
+    /// Levels far above any reachable one: the XP for each level is cached the first time it is asked for, and this
+    /// many are cached before any copy runs.
+    /// </summary>
+    internal const int FilledLevels = 400;
 
     private static readonly Lock _lock = new();
     private static bool _filled;
@@ -131,7 +134,7 @@ internal static class SharedCaches
         {
             if (_filled)
                 return;
-            StandardExperienceTable.Default.GetXpForLevel(Levels);
+            StandardExperienceTable.Default.GetXpForLevel(FilledLevels);
             _filled = true;
         }
     }

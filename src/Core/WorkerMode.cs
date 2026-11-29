@@ -314,6 +314,7 @@ internal static partial class ModEntry
             WorkerMode.Current = args;
             WorkerMode.SilenceErrorBoxes();
             WorkerHost.Configure(manifest.Id, role, directory, dataRoot);
+            WorkerOtherLoaderLog.MoveAside(manifest.Id, role, dataRoot);
             if (FailFastDialog.Off() is { } why)
                 Log.Write(manifest.Id, $"WARN fatal errors may show a system box: {why}");
             new Harmony($"melvormods.{manifest.Id.ToLowerInvariant()}").PatchCategory(

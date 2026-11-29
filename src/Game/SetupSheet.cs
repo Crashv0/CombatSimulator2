@@ -227,7 +227,7 @@ internal static class SetupSheets
         var text = "";
         if (condition != null)
         {
-            var when = Targets.Plain(condition.GetDescription(centered: false, coloured: false));
+            var when = Targets.Words(condition);
             if (when.Length > 0)
                 text += " (" + when + ")";
         }

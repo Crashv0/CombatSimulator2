@@ -84,6 +84,15 @@ public sealed class AnswersTests
     }
 
     [Fact]
+    public void ASetOfAnotherStanceIsMeasuredInEverySkillCurrentGearsStanceTrains()
+    {
+        // Current gear in Slash, which trains Strength and Attack; a Crush set trains Strength alone.
+        const string Strength = "MelvorBase:Strength";
+        var slash = MainSkills.Of([Strength, "MelvorBase:Attack"]);
+        Assert.Equal("xp:" + slash, Answers.MetricFor(new Goal(Metrics.MainXp), Strength, "melee", slash, "melee"));
+    }
+
+    [Fact]
     public void AFoundSetShowsEachChangedSlotItsStanceAndItsGain()
     {
         var answer = Filled([Set(0, 12), Set(1, 10), Set(2, 11.5)]);

@@ -1,5 +1,7 @@
+using System.Globalization;
 using System.Text.RegularExpressions;
 using GamesByMalcs.Melvor2.Components.CombatAreas;
+using GamesByMalcs.Melvor2.Components.Experience;
 using GamesByMalcs.Melvor2.Conditions;
 using GamesByMalcs.Melvor2.Entities.Combat;
 using MelvorMods.CombatSimulator2.Common;
@@ -172,7 +174,7 @@ internal static partial class Targets
         string text;
         try
         {
-            text = Markup().Replace(condition.GetDescription(centered: false, coloured: false), "").Trim();
+            text = Words(condition);
         }
         catch (Exception e) when (e is not OutOfMemoryException)
         {
@@ -182,6 +184,17 @@ internal static partial class Targets
         }
         return text.Length > 0 ? Whitespace().Replace(text, " ") : condition.GetType().Name;
     }
+
+    /// <summary>
+    /// A condition as the game words it, without markup, on one line. A level condition above the levels the shared
+    /// XP table is filled to is worded here, as the game words it: the game's own description reads the XP for that
+    /// level, which fills the table, shared with the live game and filled without a lock, up to it on this thread.
+    /// A mod's placeholder at the largest level would fill it until the process runs out of memory.
+    /// </summary>
+    internal static string Words(Condition condition) =>
+        condition is LevelCondition { Level: > SharedCaches.FilledLevels } level
+            ? $"{level.Component.Entity.DisplayName.Text} Level {level.Level.ToString("N0", CultureInfo.InvariantCulture)}"
+            : Plain(condition.GetDescription(centered: false, coloured: false));
 
     /// <summary>The game's text without its markup (tags, icons, resource paths), on one line.</summary>
     public static string Plain(string text) => Whitespace().Replace(Markup().Replace(text, ""), " ").Trim();
@@ -279,17 +292,23 @@ internal sealed class TargetCatalog
         var identity = setup.Identity;
         var changes = setup.Changes;
         var ignore = setup.IgnoreRequirements;
+        var progress = new CheckProgress("targets check", "starting its thread");
         var thread = new Thread(() =>
         {
             try
             {
+                progress.Stage("building a copy");
                 using var copy = Copy.Build();
+                progress.Stage("preparing the copy");
                 // With the setup's changes: a level or an item moves what it can fight.
                 copy.Prepare(snapshot, loadoutSlot, changes, ignore, throwOnRefusal: false);
+                progress.Stage("reading gear");
                 var gear = copy.ReadGear();
+                progress.Stage("checking targets");
                 var infos = new List<TargetInfo>(specs.Count);
                 foreach (var spec in specs)
                 {
+                    progress.Detail($"{spec.Key}, {infos.Count + 1} of {specs.Count}");
                     var eligibility = Targets.Check(copy.Game, spec);
                     var label = labels[spec.Key];
                     infos.Add(
@@ -304,11 +323,21 @@ internal sealed class TargetCatalog
                         )
                     );
                 }
-                MainThread.Post(() => done(new TargetCatalog(identity, infos, gear), null));
+                progress.Stage("waiting for the main thread");
+                MainThread.Post(() =>
+                {
+                    progress.Finish();
+                    done(new TargetCatalog(identity, infos, gear), null);
+                });
             }
             catch (Exception e) when (e is not OutOfMemoryException)
             {
-                MainThread.Post(() => done(null, e));
+                progress.Stage("waiting for the main thread, after failing");
+                MainThread.Post(() =>
+                {
+                    progress.Finish();
+                    done(null, e);
+                });
             }
         })
         {

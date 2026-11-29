@@ -1,5 +1,7 @@
 # Opened from the Setup tab, the full stats view goes back to the Setup tab.
+# The Setup tab builds after it opens: the click waits for its button.
 cs2 open setup
+expect see "All 52"
 click "All 52"
 expect see "◂ Back to Setup"
 click "◂ Back to Setup"

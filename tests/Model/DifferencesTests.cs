@@ -213,6 +213,38 @@ public sealed class DifferencesTests
         Assert.Equal(Verdict.None, d.Verdict);
     }
 
+    // The same damage in Slash (Strength 0.28 and Attack 0.12 XP a damage) and in Crush (Strength 0.4).
+    private static (Run Slash, Run Crush) SameDamageInSlashAndCrush()
+    {
+        var slashResult = RankingTests.Finished("t:1", "One", 280);
+        foreach (var tally in slashResult.Batches)
+            tally.Xp["MelvorBase:Attack"] = 120;
+        var slash = RankingTests.RunOf([slashResult]);
+        slash.MainSkill = MainSkills.Of(["MelvorBase:Strength", "MelvorBase:Attack"]);
+        var crush = RankingTests.RunOf([RankingTests.Finished("t:1", "One", 400)]);
+        crush.MainSkill = "MelvorBase:Strength";
+        return (slash, crush);
+    }
+
+    [Fact]
+    public void AStanceThatTrainsOneOfSlashsSkillsIsMeasuredInBothAgainstSlash()
+    {
+        var (slash, crush) = SameDamageInSlashAndCrush();
+        var d = Differences.Of(slash, crush, Metrics.MainXp, TimeUnit.Hour).Single();
+        Assert.False(d.SkillsDiffer);
+        Assert.Equal(0, d.Delta!.Point, 6);
+        Assert.Equal(Verdict.NoClearDifference, d.Verdict);
+    }
+
+    [Fact]
+    public void SlashAgainstCrushIsMeasuredInCrushsStrength()
+    {
+        var (slash, crush) = SameDamageInSlashAndCrush();
+        var d = Differences.Of(crush, slash, Metrics.MainXp, TimeUnit.Hour).Single();
+        Assert.False(d.SkillsDiffer);
+        Assert.Equal(Verdict.Worse, d.Verdict);
+    }
+
     [Fact]
     public void PairedMethodIsUsedWhenAsked()
     {

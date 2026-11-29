@@ -59,6 +59,8 @@
     <Compile Include="../src/Commands/FightText.cs" Link="Commands/FightText.cs" />
     <Compile Include="../src/Commands/CompareRowText.cs" Link="Commands/CompareRowText.cs" />
     <Compile Include="../src/Common/Fmt.cs" Link="Common/Fmt.cs" />
+    <Compile Include="../src/Game/CheckStages.cs" Link="Game/CheckStages.cs" />
+    <Compile Include="../src/Common/OtherLoaders.cs" Link="Common/OtherLoaders.cs" />
     <Compile Include="../src/Core/ModalStack.cs" Link="Core/ModalStack.cs" />
     <Compile Include="../src/Core/WorkerArgs.cs" Link="Core/WorkerArgs.cs" />
     <Compile Include="../src/Core/HeaderRegistry.cs" Link="Core/HeaderRegistry.cs" />

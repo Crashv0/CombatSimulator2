@@ -223,7 +223,7 @@ internal sealed partial class Copy : IDisposable
         return SetupGear.Read(Combat, null);
     }
 
-    // The stance's experience gains: the one with the most XP per damage, Hitpoints aside.
+    // Every skill the stance trains, Hitpoints aside, the one with the most XP per damage first.
     private string? ReadMainSkill()
     {
         if (!Dependencies.IsAvailable(Dependencies.MainSkill))
@@ -231,11 +231,12 @@ internal sealed partial class Copy : IDisposable
         using var scope = Guards.Enter();
         try
         {
-            return Combat
+            var skills = Combat
                 .Player.Stats.AttackStance.Value.ExperienceGain.Where(g => g.Component.Entity.Id != HitpointsId)
                 .OrderByDescending(g => g.ExperiencePerDamage)
                 .Select(g => g.Component.Entity.Id)
-                .FirstOrDefault();
+                .ToList();
+            return skills.Count == 0 ? null : MainSkills.Of(skills);
         }
         catch (Exception e) when (e is NullReferenceException or InvalidOperationException)
         {

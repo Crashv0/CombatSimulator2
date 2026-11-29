@@ -95,6 +95,11 @@ public sealed partial class LayerTests
         ),
         ("Host/HostServer", 710, "one pipe: runs and searches share its gate, stock, peak and cancel"),
         (
+            "Host/HostClient",
+            520,
+            "one host link: its start, hello, heartbeat, frames and idle stop share the process and its start lock"
+        ),
+        (
             "Game/Copy",
             510,
             "one copy of the game: building, preparing, a monster's own loadout and its reset share the game it holds"

@@ -38,4 +38,4 @@ wait 9000
 cs2 wait timeout=9
 cs2 gear show
 expect reply "best: +"
-expect reply "xp:MelvorBase:Magic (16,060 → "
+expect reply "xp:MelvorBase:Magic (15,807 → "

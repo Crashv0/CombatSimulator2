@@ -55,6 +55,12 @@ internal static class ChangeCheck
     // put it back.
     private static (string Snapshot, string? Loadout, Copy Copy, CopyUndo Undo)? _prepared;
 
+    // Seconds the next gear check waits while it reads gear: a dev lever, so a stuck check can be seen in the log.
+    private static int _stallNext;
+
+    /// <summary>Dev: the next gear check waits <paramref name="seconds"/> while it reads gear.</summary>
+    public static void StallNext(int seconds) => Interlocked.Exchange(ref _stallNext, seconds);
+
     /// <summary>
     /// Snapshots the live game on the main thread and starts the check of <paramref name="changes"/> on
     /// <paramref name="setup"/> (the side's base and requirements flag; its own changes are not read);
@@ -84,31 +90,12 @@ internal static class ChangeCheck
             IgnoreRequirements = setup.IgnoreRequirements,
         };
         var ignore = setup.IgnoreRequirements;
+        var progress = new CheckProgress("gear check", "starting its thread");
         var thread = new Thread(() =>
         {
             try
             {
-                SharedCaches.Fill();
-                Copy copy;
-                CopyUndo undo;
-                if (TakePrepared(snapshot.Sha256, loadoutSlot) is { } kept)
-                    (copy, undo) = kept;
-                else
-                {
-                    copy = TakeSpare() ?? Copy.Build();
-                    BuildSpare();
-                    try
-                    {
-                        copy.Prepare(snapshot, loadoutSlot);
-                        copy.KeepPristine();
-                        undo = CopyUndo.Of(copy);
-                    }
-                    catch
-                    {
-                        copy.Dispose();
-                        throw;
-                    }
-                }
+                var (copy, undo) = CheckCopy(snapshot, loadoutSlot, progress);
                 SideCheck result;
                 try
                 {
@@ -121,11 +108,14 @@ internal static class ChangeCheck
                     var apply = new Stopwatch();
                     using (Guards.Enter())
                     {
+                        progress.Stage("reading the base");
                         before = SetupState.Read(copy.Game, copy.Combat);
                         var saved = Pages.PageReader.Values(copy.Game);
+                        progress.Stage("applying changes");
                         apply.Start();
                         outcomes = Changes.Apply(copy, changes, ignore, throwOnRefusal: false);
                         apply.Stop();
+                        progress.Stage("reading the changed setup");
                         after = SetupState.Read(copy.Game, copy.Combat);
                         var changed = new Setup
                         {
@@ -135,10 +125,16 @@ internal static class ChangeCheck
                             IgnoreRequirements = ignore,
                             Changes = ChangeOutcome.Applied(outcomes),
                         };
+                        progress.Stage("reading stats");
                         sheet = SetupSheets.Read(copy.Game, copy.Combat, changed, setupHash);
+                        progress.Stage("reading pages");
                         pages = Pages.PageReader.Read(copy.Game, saved);
+                        progress.Stage("reading the setup line");
                         line = LineIds.Setup(copy.Game, copy.Combat, changed.Changes);
                     }
+                    progress.Stage("reading gear");
+                    if (Interlocked.Exchange(ref _stallNext, 0) is > 0 and var stall)
+                        Thread.Sleep(TimeSpan.FromSeconds(stall));
                     var gear = copy.ReadGear();
                     result = new SideCheck(
                         new ChangeCheckResult(
@@ -161,12 +157,23 @@ internal static class ChangeCheck
                     copy.Dispose();
                     throw;
                 }
+                progress.Stage("putting the copy back");
                 PutBack(snapshot.Sha256, loadoutSlot, copy, undo);
-                MainThread.Post(() => done(result, null));
+                progress.Stage("waiting for the main thread");
+                MainThread.Post(() =>
+                {
+                    progress.Finish();
+                    done(result, null);
+                });
             }
             catch (Exception e) when (e is not OutOfMemoryException)
             {
-                MainThread.Post(() => done(null, e));
+                progress.Stage("waiting for the main thread, after failing");
+                MainThread.Post(() =>
+                {
+                    progress.Finish();
+                    done(null, e);
+                });
             }
         })
         {
@@ -192,36 +199,19 @@ internal static class ChangeCheck
         where T : class
     {
         ArgumentNullException.ThrowIfNull(snapshot);
+        var progress = new CheckProgress("copy read", "starting its thread");
         var thread = new Thread(() =>
         {
             try
             {
-                SharedCaches.Fill();
-                Copy copy;
-                CopyUndo undo;
-                if (TakePrepared(snapshot.Sha256, loadoutSlot) is { } kept)
-                    (copy, undo) = kept;
-                else
-                {
-                    copy = TakeSpare() ?? Copy.Build();
-                    BuildSpare();
-                    try
-                    {
-                        copy.Prepare(snapshot, loadoutSlot);
-                        copy.KeepPristine();
-                        undo = CopyUndo.Of(copy);
-                    }
-                    catch
-                    {
-                        copy.Dispose();
-                        throw;
-                    }
-                }
+                var (copy, undo) = CheckCopy(snapshot, loadoutSlot, progress);
                 T result;
                 try
                 {
+                    progress.Stage("applying changes");
                     if (changes is { IsEmpty: false })
                         copy.Change(changes, ignoreRequirements);
+                    progress.Stage("reading");
                     result = read(copy);
                 }
                 catch
@@ -229,12 +219,23 @@ internal static class ChangeCheck
                     copy.Dispose();
                     throw;
                 }
+                progress.Stage("putting the copy back");
                 PutBack(snapshot.Sha256, loadoutSlot, copy, undo);
-                MainThread.Post(() => done(result, null));
+                progress.Stage("waiting for the main thread");
+                MainThread.Post(() =>
+                {
+                    progress.Finish();
+                    done(result, null);
+                });
             }
             catch (Exception e) when (e is not OutOfMemoryException)
             {
-                MainThread.Post(() => done(null, e));
+                progress.Stage("waiting for the main thread, after failing");
+                MainThread.Post(() =>
+                {
+                    progress.Finish();
+                    done(null, e);
+                });
             }
         })
         {
@@ -242,6 +243,33 @@ internal static class ChangeCheck
             Name = "cs2-check",
         };
         thread.Start();
+    }
+
+    // The check copy for the snapshot's base: the one kept from the last check of it, or a spare or new copy prepared
+    // with it; each stage named as it starts.
+    private static (Copy Copy, CopyUndo Undo) CheckCopy(Snapshot snapshot, string? loadoutSlot, CheckProgress progress)
+    {
+        progress.Stage("filling shared caches");
+        SharedCaches.Fill();
+        progress.Stage("taking the kept copy");
+        if (TakePrepared(snapshot.Sha256, loadoutSlot) is { } kept)
+            return kept;
+        progress.Stage("building a copy");
+        var copy = TakeSpare() ?? Copy.Build();
+        progress.Stage("starting a spare copy");
+        BuildSpare();
+        try
+        {
+            progress.Stage("preparing the copy");
+            copy.Prepare(snapshot, loadoutSlot);
+            copy.KeepPristine();
+            return (copy, CopyUndo.Of(copy));
+        }
+        catch
+        {
+            copy.Dispose();
+            throw;
+        }
     }
 
     private static (Copy Copy, CopyUndo Undo)? TakePrepared(string snapshot, string? loadout)
@@ -301,27 +329,46 @@ internal static class ChangeCheck
         ArgumentNullException.ThrowIfNull(sides);
         MainThread.Assert("ChangeCheck.ReadSheets");
         var snapshot = LiveGame.TakeSnapshot(game);
+        var progress = new CheckProgress("sheet read", "starting its thread");
         var thread = new Thread(() =>
         {
             try
             {
+                progress.Stage("filling shared caches");
                 SharedCaches.Fill();
                 var sheets = new List<SetupSheet>(sides.Count);
                 foreach (var (setup, slot) in sides)
                 {
+                    var side = $"side {sheets.Count + 1} of {sides.Count}";
+                    progress.Stage("building a copy");
+                    progress.Detail(side);
                     // A copy is prepared once: its bank can't be read back a second time.
                     using var copy = (sheets.Count == 0 ? TakeSpare() : null) ?? Copy.Build();
                     if (sheets.Count == 0)
                         BuildSpare();
+                    progress.Stage("preparing the copy");
+                    progress.Detail(side);
                     copy.Prepare(snapshot, slot, setup.Changes, setup.IgnoreRequirements, throwOnRefusal: false);
+                    progress.Stage("reading stats");
+                    progress.Detail(side);
                     using (Guards.Enter())
                         sheets.Add(SetupSheets.Read(copy.Game, copy.Combat, setup, setupHash));
                 }
-                MainThread.Post(() => done(sheets, null));
+                progress.Stage("waiting for the main thread");
+                MainThread.Post(() =>
+                {
+                    progress.Finish();
+                    done(sheets, null);
+                });
             }
             catch (Exception e) when (e is not OutOfMemoryException)
             {
-                MainThread.Post(() => done(null, e));
+                progress.Stage("waiting for the main thread, after failing");
+                MainThread.Post(() =>
+                {
+                    progress.Finish();
+                    done(null, e);
+                });
             }
         })
         {

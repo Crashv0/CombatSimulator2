@@ -366,9 +366,7 @@ internal static class GearCatalog
 
         // A condition as the game words it, with its kind: two conditions alike in both are the same condition.
         private static string? Condition(GamesByMalcs.Melvor2.Conditions.Condition? condition) =>
-            condition == null
-                ? null
-                : condition.GetType().Name + " " + Targets.Plain(condition.GetDescription(false, false));
+            condition == null ? null : condition.GetType().Name + " " + Targets.Words(condition);
 
         private static Direction Of(ModifierKind kind) =>
             kind switch

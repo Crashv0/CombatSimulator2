@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text;
 using System.Text.Json;
+using MelvorMods.CombatSimulator2.Common;
 using MelvorMods.CombatSimulator2.Game;
 using MelvorMods.CombatSimulator2.Model;
 using MelvorMods.Core;
@@ -84,17 +85,19 @@ internal static partial class BugReport
         var included = state.Save != null ? KeptIds(snapshots) : [];
         var runs = Runs(state, included);
         var lastRun = state.Current as Dictionary<string, object?> ?? runs.FirstOrDefault();
+        var others = ReadOthers(dataRoot);
         var summary = new ReportSummary(
             Reports.Cs2Version,
-            LiveGame.GameBuild,
+            LiveGame.GameBuild + (LiveGame.Checked.Shows ? $" ({LiveGame.Checked.Word})" : ""),
             lastRun?["id"] as string,
             lastRun?["state"] as string,
             state.Failures is [var last, ..] ? LastError(last) : null,
-            ReportWriter.NameFor(now)
+            ReportWriter.NameFor(now),
+            others.Line
         );
         return new ReportContents(
             summary,
-            About(now, state.SaveNote, state.SaveSetupHash),
+            About(now, state.SaveNote, state.SaveSetupHash, others),
             ReadSettings(dataRoot),
             JsonSerializer.Serialize(runs.Select(Written), Json),
             JsonSerializer.Serialize(state.Failures.Select(Failure), Json),
@@ -122,7 +125,7 @@ internal static partial class BugReport
     /// <summary>The report's format: 2 adds each run's request, kept snapshots and the panel's state.</summary>
     public const int Format = 2;
 
-    private static string About(DateTime now, string? saveNote, string? saveSetupHash)
+    private static string About(DateTime now, string? saveNote, string? saveSetupHash, Others others)
     {
         var facts = SystemFacts.Read();
         var about = new Dictionary<string, object?>
@@ -131,6 +134,7 @@ internal static partial class BugReport
             ["cs2Version"] = Reports.Cs2Version,
             ["cs2Mvid"] = RunService.Cs2Mvid,
             ["gameBuild"] = LiveGame.GameBuild,
+            ["gameChecked"] = LiveGame.Checked.Word,
             ["mods"] = ModTable
                 .Process.Mods()
                 .Select(m => new Dictionary<string, object?>
@@ -139,6 +143,9 @@ internal static partial class BugReport
                     ["version"] = ModTable.Get<string>(m.Value, ModTable.Version),
                 })
                 .ToList(),
+            ["otherLoader"] = others.EntryAssembly,
+            ["otherLoaderVersion"] = others.Mml?.Version,
+            ["otherMods"] = others.Mods,
             ["os"] = facts.Os,
             ["cores"] = facts.Cores,
             ["totalMemoryMB"] = facts.TotalMemoryBytes / 1048576,
@@ -210,6 +217,16 @@ internal static partial class BugReport
         // Only a development launch writes these.
         foreach (var name in (string[])["mods.log", "mods.CombatSimulator2.host.log"])
             Add(name, DevBound, "logs/dev/" + name);
+        // Another loader's logs: the live game's beside the game, the host's among CS2's.
+        Add("MelvorModLoader.host.log", LogBound, "logs/other/MelvorModLoader.host.log");
+        if (GameFolder is { } game)
+            logs.Add(
+                new ReportLog(
+                    Path.Combine(game, OtherLoaders.MmlLogFile),
+                    "logs/other/" + OtherLoaders.MmlLogFile,
+                    LogBound
+                )
+            );
         return logs;
     }
 

@@ -321,4 +321,60 @@ public sealed class MetricsTests
         Assert.Equal("kills", Metrics.Resolve(run, "kills"));
         Assert.Equal("kills", Metrics.Resolve(RankingTests.RunOf([]), Metrics.MainXp));
     }
+
+    // The game's Slash stance gives Strength 0.28 and Attack 0.12 XP a damage, Crush 0.4 in Strength alone.
+    private const string Strength = "MelvorBase:Strength";
+    private const string Attack = "MelvorBase:Attack";
+
+    [Fact]
+    public void AStanceThatTrainsTwoSkillsCountsTheXpOfBoth()
+    {
+        var slash = Result(
+            (t, _) =>
+            {
+                t.Xp[Strength] = 28;
+                t.Xp[Attack] = 12;
+                t.Xp["MelvorBase:Hitpoints"] = 13;
+            }
+        );
+        var crush = Result((t, _) => t.Xp[Strength] = 40);
+        var both = "xp:" + MainSkills.Of([Strength, Attack]);
+        Assert.Equal(
+            Metrics.Estimate(crush, "xp:" + Strength, TimeUnit.Hour)!.Point,
+            Metrics.Estimate(slash, both, TimeUnit.Hour)!.Point,
+            6
+        );
+        Assert.Equal(
+            Metrics.Estimate(crush, both, TimeUnit.Hour)!.Point,
+            Metrics.Estimate(slash, both, TimeUnit.Hour)!.Point,
+            6
+        );
+        Assert.Equal("XP: Strength + Attack", Metrics.Describe(both, Ids.Brief).Label);
+        Assert.Equal([Strength, Attack], MainSkills.In(MainSkills.Of([Strength, Attack])));
+    }
+
+    [Theory]
+    // Crush's Strength within Slash's Strength and Attack, either way round: both in A's.
+    [InlineData(
+        "xp:MelvorBase:Strength+MelvorBase:Attack",
+        "xp:MelvorBase:Strength",
+        "xp:MelvorBase:Strength+MelvorBase:Attack"
+    )]
+    [InlineData("xp:MelvorBase:Strength", "xp:MelvorBase:Strength+MelvorBase:Attack", "xp:MelvorBase:Strength")]
+    // Long-Range and Powerful both train Ranged most.
+    [InlineData(
+        "xp:MelvorBase:Ranged+MelvorBase:Defence",
+        "xp:MelvorBase:Ranged+MelvorBase:Strength",
+        "xp:MelvorBase:Ranged+MelvorBase:Defence"
+    )]
+    // Different skills stay apart.
+    [InlineData("xp:MelvorBase:Strength+MelvorBase:Attack", "xp:MelvorBase:Defence", null)]
+    [InlineData("xp:MelvorBase:Strength+MelvorBase:Attack", "xp:MelvorBase:Ranged+MelvorBase:Strength", null)]
+    [InlineData("kills", "xp:MelvorBase:Strength", null)]
+    public void ASideIsMeasuredInTheBaselinesSkillsWhereTheyOverlap(string a, string b, string? shared)
+    {
+        var (keyA, keyB) = MainSkills.Shared(a, b);
+        Assert.Equal(a, keyA);
+        Assert.Equal(shared ?? b, keyB);
+    }
 }

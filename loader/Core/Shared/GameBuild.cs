@@ -10,14 +10,21 @@ internal enum BuildGate
     /// <summary>The rule would have kept the mod out, and a dev build skipped it.</summary>
     Skipped,
     Refused,
+
+    /// <summary>
+    /// A build the manifest doesn't list: the mod may run only once it has checked, before patching anything, that
+    /// the game still has everything it relies on.
+    /// </summary>
+    Unchecked,
 }
 
 /// <param name="Reason">Why the mod doesn't belong on this build, unless <see cref="Kind"/> is <see cref="BuildGate.Load"/>.</param>
 internal readonly record struct BuildDecision(BuildGate Kind, string? Reason = null);
 
 /// <summary>
-/// The game build a mod runs in, and whether the mod may: a pre-release version of a mod loads only on the builds its
-/// manifest lists. Godot-free and game-free, so a loader can decide before it loads the mod.
+/// The game build a mod runs in, and whether the mod may: a pre-release version of a mod loads freely only on the
+/// builds its manifest lists, and on any other only after checking itself against the game. Godot-free and game-free,
+/// so a loader can decide before it loads the mod.
 /// </summary>
 internal static partial class GameBuilds
 {
@@ -61,7 +68,7 @@ internal static partial class GameBuilds
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            // Unknown keeps a bound mod out, which is the safe answer when Steam's file can't be read.
+            // Unknown matches no entry, so a bound mod checks itself before it runs, as on any build it doesn't list.
         }
         return Unknown;
     }
@@ -73,17 +80,23 @@ internal static partial class GameBuilds
     public static CheckedBuild? Listed(Manifest manifest, string build) =>
         build == Unknown ? null : manifest.GameBuilds.FirstOrDefault(b => b.Build == build);
 
-    /// <summary>Whether the mod loads on <paramref name="build"/>; <paramref name="dev"/> skips the rule.</summary>
+    /// <summary>
+    /// Whether the mod loads on <paramref name="build"/>. A build its list lacks (one that can't be read included) is
+    /// <see cref="BuildGate.Unchecked"/>; with no list at all, <paramref name="dev"/> skips the rule.
+    /// </summary>
     public static BuildDecision Decide(Manifest manifest, string build, bool dev)
     {
         if (!IsBound(manifest) || Listed(manifest, build) != null)
             return new(BuildGate.Load);
-        var reason =
-            manifest.GameBuilds.Length == 0
-                ? $"{manifest.Id} {manifest.Version} is a pre-release and its manifest lists no game build"
-                : $"{manifest.Id} {manifest.Version} is a pre-release for game build {Names(manifest)}; "
-                    + $"this is build {build}";
-        return new(dev ? BuildGate.Skipped : BuildGate.Refused, reason);
+        if (manifest.GameBuilds.Length == 0)
+            return new(
+                dev ? BuildGate.Skipped : BuildGate.Refused,
+                $"{manifest.Id} {manifest.Version} is a pre-release and its manifest lists no game build"
+            );
+        return new(
+            BuildGate.Unchecked,
+            $"{manifest.Id} {manifest.Version} is a pre-release for game build {Names(manifest)}; this is build {build}"
+        );
     }
 
     /// <summary>

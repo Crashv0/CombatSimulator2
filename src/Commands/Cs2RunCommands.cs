@@ -231,7 +231,7 @@ internal static class Cs2RunCommands
         text.Append('\n').Append(host);
         text.Append(
             CultureInfo.InvariantCulture,
-            $"\nmain skill {(run.MainSkill is { } skill ? Ids.Brief(skill) : "unknown")} (ranks {Ids.Brief(Metrics.Resolve(run, Metrics.MainXp))})"
+            $"\nmain skill {(run.MainSkill is { } skill ? string.Join('+', MainSkills.In(skill).Select(Ids.Brief)) : "unknown")} (ranks {Ids.Brief(Metrics.Resolve(run, Metrics.MainXp))})"
         );
         foreach (var key in run.Targets)
         {

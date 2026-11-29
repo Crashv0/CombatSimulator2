@@ -7,6 +7,6 @@ wait 9000
 cs2 wait timeout=9
 cs2 gear show
 expect reply "style Magic: skipped, switch on Spell under Also try to include it"
-expect reply "style Melee: Weapon: Oak Bow → Adamant Sword; stance Block"
+expect reply "style Melee: Weapon: Oak Bow → Adamant Scimitar; stance Slash"
 expect reply "style Ranged: Weapon: Oak Bow → Maple Boomerang; stance Accurate"
 expect reply "best overall: Ranged"
